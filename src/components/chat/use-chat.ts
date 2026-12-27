@@ -165,6 +165,7 @@ export function useChat(initial: ConversationDetail | null) {
           case "title":
             setConversation((current) => current && { ...current, title: event.title });
             if (startedId) patchConversation(startedId, { title: event.title });
+            refreshConversations();
             break;
         }
       };

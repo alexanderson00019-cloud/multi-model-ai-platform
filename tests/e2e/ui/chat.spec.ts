@@ -196,3 +196,33 @@ test("switch models and give a chat its own instructions", async ({ app }) => {
   await app.getByRole("button", { name: "Instructions for this chat" }).click();
   await expect(app.getByLabel("System prompt")).toHaveValue("Answer like a pirate.");
 });
+
+test("a new chat reaches the sidebar even when the list loads slowly", async ({ app }) => {
+  await app.goto("/chat");
+  await expect(app.getByText("Your chats will appear here.")).toBeVisible();
+  // The title arrives while the list is still on its way.
+  await app.route("**/api/conversations?*", async (route) => {
+    const response = await route.fetch();
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.fulfill({ response });
+  });
+  await ask(app, "A quick question");
+  await expect(app.getByRole("complementary").getByRole("link", { name: "Harbour Test Title" })).toBeVisible();
+});
+
+test("a rename that fails is undone in the sidebar", async ({ app, user }) => {
+  await user.chat("About boats");
+  await app.goto("/chat");
+  const side = app.getByRole("complementary");
+  await app.route("**/api/conversations/*", (route) =>
+    route.request().method() === "PATCH"
+      ? route.fulfill({ status: 503, json: { error: { code: "server_error", message: "Please try again." } } })
+      : route.continue(),
+  );
+  await side.getByRole("button", { name: "Options for Harbour Test Title" }).click();
+  await app.getByRole("menuitem", { name: "Rename" }).click();
+  await app.getByRole("textbox", { name: "Chat title" }).fill("Never saved");
+  await app.keyboard.press("Enter");
+  await expect(app.getByText("Please try again.")).toBeVisible();
+  await expect(side.getByRole("link", { name: "Harbour Test Title" })).toBeVisible();
+});

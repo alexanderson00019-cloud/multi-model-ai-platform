@@ -230,7 +230,7 @@ function HistoryItem({ item, onNavigate, onConfirm }: HistoryItemProps) {
     } catch (error) {
       toast.error(errorText(error));
     }
-    if (change.pinned !== undefined) refreshConversations();
+    refreshConversations();
   };
 
   const finishRename = () => {
@@ -313,6 +313,7 @@ function HistoryItem({ item, onNavigate, onConfirm }: HistoryItemProps) {
                 run: async () => {
                   await api("DELETE", `/api/conversations/${item.id}`);
                   patchConversation(item.id, null);
+                  refreshConversations();
                   if (active) newChat();
                 },
               })

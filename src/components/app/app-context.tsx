@@ -89,6 +89,10 @@ export function AppProvider({ user, models, settings, children }: AppProviderPro
 
   const refreshConversations = useCallback(() => void mutate(), [mutate]);
 
+  /**
+   * Changes the list on screen at once. Follow it with refreshConversations when
+   * the server has the change: this drops any refresh that is still under way.
+   */
   const patchConversation = useCallback(
     (id: string, patch: Partial<ConversationSummary> | null) =>
       void mutate(
