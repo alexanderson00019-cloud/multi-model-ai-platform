@@ -43,7 +43,17 @@ function createAuth() {
         role: { type: "string", input: false, required: false, defaultValue: "user" },
         suspended: { type: "boolean", input: false, required: false, defaultValue: false },
       },
-      deleteUser: { enabled: true },
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async ({ id }) => {
+          const admins = await db.user.findMany({ where: { role: "admin", suspended: false }, select: { id: true }, take: 2 });
+          if (admins.length === 1 && admins[0].id === id) {
+            throw new APIError("CONFLICT", {
+              message: "You are the only administrator. Make someone else an administrator first.",
+            });
+          }
+        },
+      },
     },
 
     session: {

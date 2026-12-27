@@ -6,7 +6,7 @@ import { Popover } from "radix-ui";
 import { useState } from "react";
 import { useApp } from "@/components/app/app-context";
 import { ProviderFlag } from "@/components/flags";
-import { formatCost } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { PROVIDER_IDS, PROVIDERS } from "@/lib/providers";
 import type { ModelInfo } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -106,7 +106,7 @@ export function ModelPicker({ value, onChange, exclude = [], needsVision, classN
                         className="shrink-0 pt-0.5 text-right text-xs tabular-nums text-muted"
                         title="Per million tokens, in and out"
                       >
-                        {formatCost(model.inputPrice)} / {formatCost(model.outputPrice)}
+                        {formatPrice(model.inputPrice)} / {formatPrice(model.outputPrice)}
                       </span>
                       <Check
                         className={cn("mt-0.5 size-4 shrink-0 text-accent", model.id !== value && "invisible")}
