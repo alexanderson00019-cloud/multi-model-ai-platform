@@ -99,7 +99,8 @@ export async function startFakeProviders(port = 0) {
     }
     if (request.method === "GET") return listModels(provider, response);
 
-    const prompt = lastPrompt(body);
+    // Only the newest paragraph counts: a question that failed stays in the history.
+    const prompt = lastPrompt(body).split("\n\n").at(-1)!;
     if (prompt.includes("#429"))
       return json(response, 429, { error: { message: "Rate limit reached", code: "rate_limit_exceeded" } });
     if (prompt.includes("#500")) return json(response, 500, { error: { message: "Internal error", code: 500 } });
