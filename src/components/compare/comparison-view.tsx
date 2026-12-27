@@ -182,21 +182,24 @@ function Answer({ entry, comparisonId, fastest, cheapest, onRun }: AnswerProps) 
         {entry.status === "stopped" && <p className="mt-3 text-[13px] text-muted">You stopped this answer.</p>}
         <ReplyNotes notice={entry.notice} error={entry.error} onRetry={onRun} />
 
-        {entry.inputTokens !== null && entry.outputTokens !== null && !active && (
-          <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-3 text-sm">
-            <Stat
-              label="Time"
-              value={entry.latencyMs === null ? "–" : formatSeconds(entry.latencyMs)}
-              best={fastest ? "Fastest" : null}
-            />
-            <Stat label="Tokens" value={formatNumber(entry.inputTokens + entry.outputTokens)} />
-            <Stat
-              label="Est. cost"
-              value={entry.costUsd === null ? "–" : formatCost(entry.costUsd)}
-              best={cheapest ? "Cheapest" : null}
-            />
-          </dl>
-        )}
+        {entry.inputTokens !== null &&
+          entry.outputTokens !== null &&
+          entry.inputTokens + entry.outputTokens > 0 &&
+          !active && (
+            <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-3 text-sm">
+              <Stat
+                label="Time"
+                value={entry.latencyMs === null ? "–" : formatSeconds(entry.latencyMs)}
+                best={fastest ? "Fastest" : null}
+              />
+              <Stat label="Tokens" value={formatNumber(entry.inputTokens + entry.outputTokens)} />
+              <Stat
+                label="Est. cost"
+                value={entry.costUsd === null ? "–" : formatCost(entry.costUsd)}
+                best={cheapest ? "Cheapest" : null}
+              />
+            </dl>
+          )}
         {entry.content && !active && (
           <Button size="sm" className="mt-4" loading={opening} onClick={() => void openChat()}>
             {!opening && <MessageSquarePlus />} Continue in a chat

@@ -14,7 +14,7 @@ interface RouteOptions<Body extends z.ZodType, Query extends z.ZodType> {
   access?: "user" | "admin";
   body?: Body;
   query?: Query;
-  /** Requests allowed per user per minute. Defaults to 120. */
+  /** Requests to this route allowed per user per minute. Defaults to 120. */
   perMinute?: number;
 }
 
@@ -48,7 +48,8 @@ export function route<
       if (options.access === "admin" && user.role !== "admin") {
         throw new AppError("forbidden", 403, "Only administrators can do that.");
       }
-      await enforce(`api:${user.id}`, options.perMinute ?? 120, 60);
+      const params = await context.params;
+      await enforce(`api:${user.id}:${routeName(request, params)}`, options.perMinute ?? 120, 60);
 
       const query = options.query
         ? validate(options.query, Object.fromEntries(new URL(request.url).searchParams))
@@ -58,7 +59,7 @@ export function route<
       const result = await handler({
         request,
         user,
-        params: await context.params,
+        params,
         body: body as z.output<Body>,
         query: query as z.output<Query>,
       });
@@ -68,6 +69,14 @@ export function route<
       return errorResponse(error, userId);
     }
   };
+}
+
+/** "GET /api/conversations/*": one counter for a route, whatever the ids in it. */
+function routeName(request: Request, params: Record<string, string> | undefined): string {
+  // Routes without an id in their path get no params at all.
+  const ids = new Set(Object.values(params ?? {}));
+  const path = new URL(request.url).pathname.split("/").map((part) => (ids.has(decodeURIComponent(part)) ? "*" : part));
+  return `${request.method} ${path.join("/")}`;
 }
 
 /** Browsers always send Origin on these requests, so a missing one is refused too. */

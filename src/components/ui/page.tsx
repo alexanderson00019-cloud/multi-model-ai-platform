@@ -22,7 +22,8 @@ export function Page({ title, actions, nav, width = "narrow", children }: PagePr
         {actions && <div className="ml-auto flex items-center gap-1">{actions}</div>}
       </PageHeader>
       {nav}
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* Focusable, so the arrow keys scroll it even when it holds no controls. */}
+      <div tabIndex={0} role="region" aria-label={title} className="min-h-0 flex-1 overflow-y-auto -outline-offset-2">
         <div className={cn("mx-auto w-full px-4 pb-16 pt-4 sm:px-6", WIDTHS[width])}>{children}</div>
       </div>
     </>

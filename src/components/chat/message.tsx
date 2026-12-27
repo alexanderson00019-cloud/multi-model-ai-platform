@@ -188,7 +188,8 @@ export function ReplyNotes({
 type Stats = Pick<MessageInfo, "inputTokens" | "outputTokens" | "costUsd" | "latencyMs">;
 
 export function ReplyStats({ inputTokens, outputTokens, costUsd, latencyMs }: Stats) {
-  if (inputTokens === null || outputTokens === null) return null;
+  // Zero when the provider refused the request.
+  if (inputTokens === null || outputTokens === null || inputTokens + outputTokens === 0) return null;
   return (
     <p className="text-[13px] text-muted">
       <span title={`${formatNumber(inputTokens)} in, ${formatNumber(outputTokens)} out`}>

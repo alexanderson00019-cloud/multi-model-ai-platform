@@ -56,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {settings.announcement}
             </p>
           )}
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-panel lg:rounded-2xl">{children}</div>
+          <main className="flex min-h-0 flex-1 flex-col overflow-hidden bg-panel lg:rounded-2xl">{children}</main>
         </div>
       </div>
     </ShellContext.Provider>

@@ -46,7 +46,11 @@ function createAuth() {
       deleteUser: {
         enabled: true,
         beforeDelete: async ({ id }) => {
-          const admins = await db.user.findMany({ where: { role: "admin", suspended: false }, select: { id: true }, take: 2 });
+          const admins = await db.user.findMany({
+            where: { role: "admin", suspended: false },
+            select: { id: true },
+            take: 2,
+          });
           if (admins.length === 1 && admins[0].id === id) {
             throw new APIError("CONFLICT", {
               message: "You are the only administrator. Make someone else an administrator first.",

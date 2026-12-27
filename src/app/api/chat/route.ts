@@ -15,7 +15,10 @@ const body = z.discriminatedUnion("action", [
     action: z.literal("send"),
     conversationId: id.nullable().default(null),
     parentId: id.nullable().default(null),
-    content: z.string().max(200_000, "That message is too long. Attach it as a text file instead."),
+    content: z
+      .string()
+      .max(200_000, "That message is too long. Attach it as a text file instead.")
+      .transform((text) => text.trimEnd()),
     attachmentIds: z.array(id).max(20).default([]),
     assistant: z.enum(ASSISTANT_IDS).optional(),
     assistantOptions: z.record(z.string(), z.string()).optional(),

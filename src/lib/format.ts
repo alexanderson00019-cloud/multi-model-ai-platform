@@ -14,7 +14,8 @@ export function formatCost(usd: number): string {
 }
 
 /** List prices: always cents, more digits only where the price has them. */
-export const formatPrice = (usd: number) => `$${usd.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+export const formatPrice = (usd: number) =>
+  `$${usd.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 
 export const formatSeconds = (ms: number) =>
   ms < 10_000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`;
