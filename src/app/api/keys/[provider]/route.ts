@@ -5,7 +5,7 @@ import { toProviderError } from "@/server/ai/errors";
 import { adapterFor } from "@/server/ai/registry";
 import { db } from "@/server/db";
 import { route } from "@/server/http";
-import { saveKey } from "@/server/keys";
+import { looksLikeKey, saveKey } from "@/server/keys";
 import { getPlatformSettings } from "@/server/settings";
 
 type Params = { provider: string };
@@ -30,6 +30,14 @@ export const PUT = route<Params, typeof body>({ body, perMinute: 10 }, async ({ 
   const id = provider(params.provider);
   const settings = await getPlatformSettings();
   if (!settings.allowOwnKeys) throw new AppError("own_keys_off", 403, "Personal API keys are turned off on this site.");
+  if (!looksLikeKey(id, body.apiKey)) {
+    const { name, keyPage } = PROVIDERS[id];
+    throw new AppError(
+      "not_a_key",
+      400,
+      `This does not look like an API key, so it was not sent to ${name}. Do not enter your password here: create a key at ${new URL(keyPage).host}.`,
+    );
+  }
   try {
     await adapterFor(id).listModels(body.apiKey, AbortSignal.timeout(15_000));
   } catch (error) {

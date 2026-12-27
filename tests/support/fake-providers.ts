@@ -76,7 +76,8 @@ export async function startFakeProviders(port = 0) {
       provider === "gemini"
         ? String(request.headers["x-goog-api-key"] ?? url.searchParams.get("key") ?? "")
         : String(request.headers.authorization ?? "").replace("Bearer ", "");
-    const authorized = GOOD_KEYS.test(key);
+    // A "revoked" key could still be saved, and is refused from then on.
+    const authorized = GOOD_KEYS.test(key) && !(key.includes("revoked") && request.method === "POST");
     const body = request.method === "POST" ? await readBody(request) : {};
     requests.push({ provider, path: url.pathname, authorized, body });
 
@@ -91,7 +92,8 @@ export async function startFakeProviders(port = 0) {
           })
         : json(response, 401, {
             error: {
-              message: `Incorrect API key provided: ${key.slice(0, 6)}***.`,
+              // OpenAI repeats short or unusual keys in full.
+              message: `Incorrect API key provided: ${key}. Your key ${key} was rejected.`,
               type: "invalid_request_error",
               code: "invalid_api_key",
             },

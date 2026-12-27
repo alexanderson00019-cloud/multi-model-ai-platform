@@ -28,6 +28,7 @@ export const GET = route<Params>({ access: "admin", perMinute: 20 }, async ({ pa
       code: failure.code,
       status: failure.upstreamStatus,
       message: failure.detail,
+      secret: apiKey,
       userId: user.id,
     });
     throw new AppError(

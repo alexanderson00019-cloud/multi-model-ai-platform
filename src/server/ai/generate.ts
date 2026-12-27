@@ -192,6 +192,7 @@ export async function generate(options: GenerateOptions): Promise<GenerationResu
         code: failure.code,
         status: failure.upstreamStatus,
         message: failure.detail,
+        secret: key.apiKey,
         userId: options.userId,
       }),
   ]);

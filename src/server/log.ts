@@ -11,11 +11,13 @@ interface ErrorEntry {
   userId?: string | null;
   provider?: ProviderId;
   modelName?: string;
+  /** The key that was used. Removed from the message, never stored. */
+  secret?: string;
 }
 
 /** Stores a redacted error for the admin dashboard. Never throws. */
-export async function recordError(entry: ErrorEntry): Promise<void> {
-  const message = redact(entry.message);
+export async function recordError({ secret, ...entry }: ErrorEntry): Promise<void> {
+  const message = redact(entry.message, secret);
   console.error(`[${entry.source}] ${entry.code}${entry.provider ? ` ${entry.provider}` : ""}: ${message}`);
   try {
     await db.errorLog.create({ data: { ...entry, message } });

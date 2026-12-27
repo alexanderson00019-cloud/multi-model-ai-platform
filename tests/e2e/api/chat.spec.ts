@@ -280,6 +280,22 @@ test("personal keys are checked, encrypted and never returned", async ({ user, a
   expect(await sql('SELECT id FROM "ApiCredential" WHERE "userId" = $1', [user.id])).toEqual([]);
 });
 
+test("a key that stops working is explained and stays out of the error log", async ({ user, admin }) => {
+  const secret = "sk-test-revoked-mango-orchard";
+  await user.json("PUT", "/api/keys/openai", { apiKey: secret });
+  const chat = await user.chat("Hello", { modelId: (await model("GPT-6.2 Sol")).id });
+  expect(last(chat).status).toBe("failed");
+  expect(last(chat).error).toContain("Settings → API keys");
+  const [error] = await sql<{ code: string; message: string }>(
+    'SELECT code, message FROM "ErrorLog" WHERE "userId" = $1',
+    [user.id],
+  );
+  expect(error.code).toBe("provider_auth");
+  expect(error.message).toContain("[key]");
+  expect(error.message).not.toContain("mango");
+  expect(await (await admin.request.get("/admin/errors")).text()).not.toContain("mango");
+});
+
 test("a comparison runs each model once and can continue as a chat", async ({ user }) => {
   const modelIds = [(await model("GPT-6.2 Sol")).id, (await model("Gemini 3.8 Flash")).id];
   const { id } = await user.json<{ id: string }>("POST", "/api/compare", {

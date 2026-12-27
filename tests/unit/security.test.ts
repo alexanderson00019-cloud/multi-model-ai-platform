@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { inspectFile, extractDocument, safeFilename } from "@/server/files";
 import { decryptSecret, encryptSecret } from "@/server/crypto";
+import { looksLikeKey } from "@/server/keys";
 import { redact } from "@/server/redact";
 
 describe("stored API keys", () => {
@@ -27,9 +28,25 @@ describe("stored API keys", () => {
   });
 });
 
+describe("key check", () => {
+  it.each([
+    // Put together here, so that no text in this file has the shape of a real key.
+    ["openai", `sk-proj-${"Ab1".repeat(8)}`, true],
+    ["openai", "My*secret@password1", false],
+    ["deepseek", `sk-${"0a".repeat(16)}`, true],
+    ["deepseek", "my-long-deepseek-password", false],
+    ["gemini", `AIza${"x".repeat(35)}`, true],
+    ["gemini", "Another*password@2026", false],
+  ] as const)("%s: %s", (provider, value, expected) => {
+    expect(looksLikeKey(provider, value)).toBe(expected);
+  });
+});
+
 describe("redact", () => {
   it.each([
     ["Incorrect API key provided: sk-proj-abc***xyz9", "sk-proj"],
+    ["Incorrect API key provided: My*pass@word1. You can find", "My*pass@word1"],
+    ["Authentication Fails, Your api key: ****123@ is invalid", "123@"],
     ["key AIzaSyA1234567890abcdef failed", "AIza"],
     ["GET /v1?key=supersecret&x=1", "supersecret"],
     ["Authorization: Bearer abcdef1234567890", "abcdef1234567890"],
@@ -37,6 +54,10 @@ describe("redact", () => {
     ["user mira@example.com not found", "mira@example.com"],
   ])("hides secrets in %j", (text, secret) => {
     expect(redact(text)).not.toContain(secret);
+  });
+
+  it("hides the key that was used, whatever it looks like", () => {
+    expect(redact("no such account: open sesame", "open sesame")).toBe("no such account: [key]");
   });
 
   it("shortens long messages", () => {
