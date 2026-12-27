@@ -187,7 +187,7 @@ export async function startReply(user: User, input: SendInput | RegenerateInput)
     ]);
     const path = pathTo(messages, questionId);
 
-    // Summarising can take a while, so show that the reply is alive meanwhile.
+    // Summarizing can take a while, so show that the reply is alive meanwhile.
     const heartbeat = setInterval(() => {
       db.message.updateMany({ where: { id: replyId }, data: { updatedAt: new Date() } }).catch(() => undefined);
     }, 5_000);

@@ -102,7 +102,7 @@ export interface DocumentContext {
 
 /**
  * Everything when it fits. Otherwise the sections that best match the question
- * plus each document's opening; for broad requests such as "summarise this",
+ * plus each document's opening; for broad requests such as "summarize this",
  * where no section matches better than another, an even spread.
  */
 export function selectDocumentText(

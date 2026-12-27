@@ -114,7 +114,7 @@ model UserSettings {
   defaultModelId     String?
   defaultModel       AiModel? @relation(fields: [defaultModelId], references: [id], onDelete: SetNull)
   enterToSend        Boolean  @default(true)
-  /// Summarise older messages when a conversation outgrows the context budget.
+  /// Summarize older messages when a conversation outgrows the context budget.
   summarizeOverflow  Boolean  @default(true)
   updatedAt          DateTime @updatedAt
 

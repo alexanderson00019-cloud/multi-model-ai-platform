@@ -149,7 +149,7 @@ export const ASSISTANTS: Record<AssistantId, Assistant> = {
   },
   summarize: {
     id: "summarize",
-    name: "Summarise",
+    name: "Summarize",
     tagline: "Condense articles, notes and documents",
     placeholder: "Paste text, or attach a document",
     options: [

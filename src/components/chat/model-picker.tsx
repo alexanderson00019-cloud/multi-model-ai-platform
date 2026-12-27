@@ -103,7 +103,7 @@ export function ModelPicker({ value, onChange, exclude = [], needsVision, classN
                         </span>
                       </span>
                       <span
-                        className="shrink-0 pt-0.5 text-right text-xs tabular-nums text-muted"
+                        className="shrink-0 pt-0.5 text-right text-xs text-muted"
                         title="Per million tokens, in and out"
                       >
                         {formatPrice(model.inputPrice)} / {formatPrice(model.outputPrice)}

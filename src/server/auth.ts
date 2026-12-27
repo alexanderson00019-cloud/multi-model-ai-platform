@@ -68,7 +68,9 @@ function createAuth() {
     },
 
     rateLimit: {
-      enabled: process.env.NODE_ENV === "production" && process.env.E2E_RELAX_AUTH_LIMITS !== "1",
+      enabled:
+        process.env.NODE_ENV === "production" &&
+        (process.env.VERCEL === "1" || process.env.E2E_RELAX_AUTH_LIMITS !== "1"),
       storage: "database",
       window: 60,
       max: 60,

@@ -24,6 +24,3 @@ next-env.d.ts
 *.pem
 *.log
 .vercel
-
-/test-results/
-/playwright-report/

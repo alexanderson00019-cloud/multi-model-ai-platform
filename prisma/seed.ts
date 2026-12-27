@@ -41,7 +41,9 @@ async function seedAdmin() {
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) {
     return console.log(
-      existing.role === "admin" ? "Administrator: already set up" : "Administrator: that address already has a normal account, skipped",
+      existing.role === "admin"
+        ? "Administrator: already set up"
+        : "Administrator: that address already has a normal account, skipped",
     );
   }
   const id = randomUUID();
@@ -52,7 +54,9 @@ async function seedAdmin() {
       name: "Administrator",
       role: "admin",
       emailVerified: true,
-      accounts: { create: { id: randomUUID(), accountId: id, providerId: "credential", password: await hashPassword(password) } },
+      accounts: {
+        create: { id: randomUUID(), accountId: id, providerId: "credential", password: await hashPassword(password) },
+      },
     },
   });
   console.log("Administrator: created");

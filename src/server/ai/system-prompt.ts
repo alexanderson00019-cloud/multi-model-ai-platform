@@ -52,7 +52,7 @@ function assistantInstructions(assistant: AssistantId, options: Record<string, s
         "Put code in fenced blocks labelled with the language. Never claim to have run code.",
       ].join(" ");
     case "summarize":
-      return `Summarise the text or document the user provides. Length: ${SUMMARY_LENGTH[options.length]}. ${SUMMARY_FORMAT[options.format]} Use only what the source says and keep its figures exact. Answer follow-up questions about the source normally.`;
+      return `Summarize the text or document the user provides. Length: ${SUMMARY_LENGTH[options.length]}. ${SUMMARY_FORMAT[options.format]} Use only what the source says and keep its figures exact. Answer follow-up questions about the source normally.`;
     case "translate":
       return [
         `Translate every message from the user into ${options.target}.`,

@@ -54,7 +54,7 @@ export function ContextMeter({ used, budget, cleared, disabled, onClear, onResto
             About {formatNumber(used)} of {formatCompact(budget)} tokens
           </p>
           <p className="mt-2 text-muted">
-            The model rereads this much with every message. When it is full, older messages are summarised or left out.
+            The model rereads this much with every message. When it is full, older messages are summarized or left out.
           </p>
           <Popover.Close asChild>
             {cleared ? (
