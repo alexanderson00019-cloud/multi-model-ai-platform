@@ -32,7 +32,10 @@ export function newestLeafUnder<T extends TreeNode>(messages: readonly T[], id: 
   const seen = new Set<string>();
   while (!seen.has(current)) {
     seen.add(current);
-    const next = messages.filter((message) => message.parentId === current).sort(byAge).at(-1);
+    const next = messages
+      .filter((message) => message.parentId === current)
+      .sort(byAge)
+      .at(-1);
     if (!next) break;
     current = next.id;
   }

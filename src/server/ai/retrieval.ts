@@ -30,9 +30,12 @@ export function chunkPages(pages: Page[]) {
       const window = rest.slice(0, CHUNK_CHARS);
       const floor = CHUNK_CHARS * 0.5;
       const cut =
-        [window.lastIndexOf("\n\n") + 2, window.lastIndexOf("\n") + 1, window.lastIndexOf(". ") + 2, window.lastIndexOf(" ") + 1].find(
-          (position) => position > floor,
-        ) ?? CHUNK_CHARS;
+        [
+          window.lastIndexOf("\n\n") + 2,
+          window.lastIndexOf("\n") + 1,
+          window.lastIndexOf(". ") + 2,
+          window.lastIndexOf(" ") + 1,
+        ].find((position) => position > floor) ?? CHUNK_CHARS;
       chunks.push({ index: chunks.length, page: page.number, content: rest.slice(0, cut) });
       rest = rest.slice(cut);
     }
@@ -42,7 +45,9 @@ export function chunkPages(pages: Page[]) {
 }
 
 const STOPWORDS = new Set(
-  "a an and are as at be but by can did do does for from has have how i in is it its me my of on or our please so tell that the their them then there these they this to us was we were what when where which who why will with would you your about document file pdf text summarize summarise summary explain describe overview main key points".split(" "),
+  "a an and are as at be but by can did do does for from has have how i in is it its me my of on or our please so tell that the their them then there these they this to us was we were what when where which who why will with would you your about document file pdf text summarize summarise summary explain describe overview main key points".split(
+    " ",
+  ),
 );
 
 /** Words for most scripts, character pairs for CJK, which has no spaces. */
@@ -100,7 +105,11 @@ export interface DocumentContext {
  * plus each document's opening; for broad requests such as "summarise this",
  * where no section matches better than another, an even spread.
  */
-export function selectDocumentText(documents: SourceDocument[], question: string, tokenBudget: number): DocumentContext {
+export function selectDocumentText(
+  documents: SourceDocument[],
+  question: string,
+  tokenBudget: number,
+): DocumentContext {
   const all = documents.flatMap((document) => document.chunks);
   const sizes = new Map(all.map((chunk) => [chunk, estimateTokens(chunk.content) + 12]));
   const total = all.reduce((sum, chunk) => sum + sizes.get(chunk)!, 0);

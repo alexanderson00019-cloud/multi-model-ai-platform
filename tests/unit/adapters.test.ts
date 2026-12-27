@@ -74,7 +74,9 @@ describe.each(adapters)("$id adapter", (adapter, key) => {
   });
 
   it("sends images inline", async () => {
-    const turns = [{ role: "user" as const, text: "What is this?", images: [{ mimeType: "image/png", base64: "QUJD" }] }];
+    const turns = [
+      { role: "user" as const, text: "What is this?", images: [{ mimeType: "image/png", base64: "QUJD" }] },
+    ];
     await collect(adapter.stream(request(key, "", { turns })));
     const sent = JSON.stringify(fake.requests.at(-1)!.body);
     expect(sent).toContain("QUJD");
@@ -96,19 +98,28 @@ describe.each(adapters)("$id adapter", (adapter, key) => {
     ["#500", "provider_overloaded"],
     ["#quota", "provider_quota"],
   ])("turns %s into %s", async (prompt, code) => {
-    const error = await collect(adapter.stream(request(key, prompt))).then(() => null, (e: unknown) => e);
+    const error = await collect(adapter.stream(request(key, prompt))).then(
+      () => null,
+      (e: unknown) => e,
+    );
     expect(classifyError(error).code).toBe(code);
   });
 
   it("recognises a rejected key and keeps it out of the user's message", async () => {
-    const error = await collect(adapter.stream(request("bad-key-1234567890", "Hi"))).then(() => null, (e: unknown) => e);
+    const error = await collect(adapter.stream(request("bad-key-1234567890", "Hi"))).then(
+      () => null,
+      (e: unknown) => e,
+    );
     const failure = toProviderError(adapter.id, error, true);
     expect(failure.code).toBe("provider_auth");
     expect(failure.message).not.toContain("bad-key");
   });
 
   it("fails when the connection drops halfway", async () => {
-    const error = await collect(adapter.stream(request(key, "#cut"))).then(() => null, (e: unknown) => e);
+    const error = await collect(adapter.stream(request(key, "#cut"))).then(
+      () => null,
+      (e: unknown) => e,
+    );
     expect(error).not.toBeNull();
     expect(["provider_network", "provider_unknown"]).toContain(classifyError(error).code);
   });
@@ -148,7 +159,9 @@ describe("thinking levels", () => {
     expect(fake.requests.at(-1)!.body).toMatchObject({ thinking: { type: "enabled" }, reasoning_effort: "high" });
 
     await collect(geminiAdapter.stream(request("gemini-test-key", "Hi", { effort: "medium" })));
-    expect(fake.requests.at(-1)!.body).toMatchObject({ generationConfig: { thinkingConfig: { thinkingLevel: "MEDIUM" } } });
+    expect(fake.requests.at(-1)!.body).toMatchObject({
+      generationConfig: { thinkingConfig: { thinkingLevel: "MEDIUM" } },
+    });
   });
 
   it("shows reasoning from DeepSeek and Gemini separately from the answer", async () => {

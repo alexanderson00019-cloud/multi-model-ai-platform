@@ -66,7 +66,10 @@ export async function usageReport(days: number, userId?: string) {
   }
 
   const users = byUser.length
-    ? await db.user.findMany({ where: { id: { in: byUser.map((row) => row.userId!) } }, select: { id: true, name: true, email: true } })
+    ? await db.user.findMany({
+        where: { id: { in: byUser.map((row) => row.userId!) } },
+        select: { id: true, name: true, email: true },
+      })
     : [];
 
   return {
@@ -248,9 +251,16 @@ export async function systemHealth() {
   const hour = new Date(Date.now() - 3_600_000);
   const [providers, calls, failures, stuck] = await Promise.all([
     db.provider.findMany(),
-    db.usageRecord.groupBy({ by: ["provider"], where: { createdAt: { gte: hour } }, _count: true, _avg: { latencyMs: true } }),
+    db.usageRecord.groupBy({
+      by: ["provider"],
+      where: { createdAt: { gte: hour } },
+      _count: true,
+      _avg: { latencyMs: true },
+    }),
     db.usageRecord.groupBy({ by: ["provider"], where: { createdAt: { gte: hour }, succeeded: false }, _count: true }),
-    db.message.count({ where: { status: "streaming", updatedAt: { lt: new Date(Date.now() - 30_000), gte: new Date(Date.now() - DAY) } } }),
+    db.message.count({
+      where: { status: "streaming", updatedAt: { lt: new Date(Date.now() - 30_000), gte: new Date(Date.now() - DAY) } },
+    }),
   ]);
 
   return {

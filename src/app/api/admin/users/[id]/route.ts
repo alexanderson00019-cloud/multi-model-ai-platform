@@ -7,7 +7,12 @@ type Params = { id: string };
 
 const limit = z.number().int().min(0).max(2_000_000_000).nullable();
 const patch = z
-  .object({ role: z.enum(["user", "admin"]), suspended: z.boolean(), dailyMessageLimit: limit, monthlyTokenLimit: limit })
+  .object({
+    role: z.enum(["user", "admin"]),
+    suspended: z.boolean(),
+    dailyMessageLimit: limit,
+    monthlyTokenLimit: limit,
+  })
   .partial();
 
 export const PATCH = route<Params, typeof patch>({ access: "admin", body: patch }, async ({ user, params, body }) => {

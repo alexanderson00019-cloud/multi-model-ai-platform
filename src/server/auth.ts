@@ -71,12 +71,16 @@ function createAuth() {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path !== "/sign-in/email") return;
-        const email = String(ctx.body?.email ?? "").trim().toLowerCase();
+        const email = String(ctx.body?.email ?? "")
+          .trim()
+          .toLowerCase();
         if (!email) return;
         // A second limit by account, for guesses spread over many addresses.
         const attempt = await consume(`login:${email}`, 20, 15 * 60);
         if (!attempt.allowed) {
-          throw new APIError("TOO_MANY_REQUESTS", { message: "Too many sign-in attempts. Try again in a few minutes." });
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: "Too many sign-in attempts. Try again in a few minutes.",
+          });
         }
       }),
     },
@@ -97,7 +101,9 @@ function createAuth() {
           before: async (session) => {
             const user = await db.user.findUnique({ where: { id: session.userId }, select: { suspended: true } });
             if (user?.suspended) {
-              throw new APIError("FORBIDDEN", { message: "This account is suspended. Contact the site administrator." });
+              throw new APIError("FORBIDDEN", {
+                message: "This account is suspended. Contact the site administrator.",
+              });
             }
           },
         },

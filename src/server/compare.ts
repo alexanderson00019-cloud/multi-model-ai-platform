@@ -29,7 +29,8 @@ export async function createComparison(
   }
   const attachments = await ownedAttachments(user.id, input.attachmentIds);
   const blind = attachments.some((file) => file.kind === "image") && models.find((model) => !model.supportsVision);
-  if (blind) throw new AppError("no_vision", 400, `${blind.displayName} cannot read images. Swap it for another model.`);
+  if (blind)
+    throw new AppError("no_vision", 400, `${blind.displayName} cannot read images. Swap it for another model.`);
   await Promise.all(models.map((model) => resolveKey(user.id, model.providerId, settings)));
 
   const comparison = await db.comparison.create({
@@ -91,7 +92,12 @@ export async function listComparisons(userId: string) {
     where: { userId },
     orderBy: { createdAt: "desc" },
     take: 50,
-    select: { id: true, prompt: true, createdAt: true, entries: { orderBy: { position: "asc" }, select: { provider: true, modelName: true } } },
+    select: {
+      id: true,
+      prompt: true,
+      createdAt: true,
+      entries: { orderBy: { position: "asc" }, select: { provider: true, modelName: true } },
+    },
   });
   return rows.map((row) => ({ ...row, prompt: row.prompt.slice(0, 200), createdAt: row.createdAt.toISOString() }));
 }
@@ -116,7 +122,15 @@ export async function startEntry(user: User, comparisonId: string, entryId: stri
       id: entryId,
       OR: [{ status: null }, { status: { not: "streaming" } }, { updatedAt: { lt: new Date(Date.now() - 30_000) } }],
     },
-    data: { status: "streaming", content: "", reasoning: "", error: null, notice: null, cancelRequested: false, updatedAt: new Date() },
+    data: {
+      status: "streaming",
+      content: "",
+      reasoning: "",
+      error: null,
+      notice: null,
+      cancelRequested: false,
+      updatedAt: new Date(),
+    },
   });
   if (!claimed.count) throw new AppError("already_running", 409, "This model is already answering.");
 

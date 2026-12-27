@@ -127,12 +127,28 @@ export async function generate(options: GenerateOptions): Promise<GenerationResu
   const abortReason = controller.signal.aborted ? controller.signal.reason : null;
   if (abortReason === "silence") {
     failure = new ProviderError(
-      model.providerId, "provider_timeout", undefined, `No output for ${model.provider.timeoutMs} ms`, key.source === "own",
+      model.providerId,
+      "provider_timeout",
+      undefined,
+      `No output for ${model.provider.timeoutMs} ms`,
+      key.source === "own",
     );
   } else if (!failure && !abortReason && finish === "filtered" && !content) {
-    failure = new ProviderError(model.providerId, "provider_filtered", undefined, "Blocked by the content filter", key.source === "own");
+    failure = new ProviderError(
+      model.providerId,
+      "provider_filtered",
+      undefined,
+      "Blocked by the content filter",
+      key.source === "own",
+    );
   } else if (!failure && !abortReason && !content && finish !== "length") {
-    failure = new ProviderError(model.providerId, "provider_unknown", undefined, "The provider sent an empty reply", key.source === "own");
+    failure = new ProviderError(
+      model.providerId,
+      "provider_unknown",
+      undefined,
+      "The provider sent an empty reply",
+      key.source === "own",
+    );
   }
 
   const latencyMs = Date.now() - started;
@@ -201,9 +217,16 @@ function estimateUsage(options: GenerateOptions, content: string, reasoning: str
 
 /** A short background call (titles, summaries) at the lowest thinking level. Null if it fails. */
 export async function complete(
-  options: Pick<GenerateOptions, "userId" | "feature" | "model" | "key" | "system"> & { prompt: string; maxOutputTokens: number },
+  options: Pick<GenerateOptions, "userId" | "feature" | "model" | "key" | "system"> & {
+    prompt: string;
+    maxOutputTokens: number;
+  },
 ): Promise<string | null> {
   const { prompt, ...rest } = options;
-  const result = await generate({ ...rest, turns: [{ role: "user", text: prompt }], effort: options.model.efforts[0] ?? null });
+  const result = await generate({
+    ...rest,
+    turns: [{ role: "user", text: prompt }],
+    effort: options.model.efforts[0] ?? null,
+  });
   return result.status === "complete" && result.content.trim() ? result.content.trim() : null;
 }

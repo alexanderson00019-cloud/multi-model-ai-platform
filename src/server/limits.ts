@@ -50,7 +50,12 @@ export async function enforceGenerationLimits(user: User, settings: PlatformSett
     db.comparisonEntry.count({ where: { status: "streaming", updatedAt: alive, comparison: { userId: user.id } } }),
   ]);
   if (chats + comparisons >= MAX_PARALLEL) {
-    throw new AppError("too_many_parallel", 429, `Only ${MAX_PARALLEL} replies can run at once. Wait for one to finish.`, 5);
+    throw new AppError(
+      "too_many_parallel",
+      429,
+      `Only ${MAX_PARALLEL} replies can run at once. Wait for one to finish.`,
+      5,
+    );
   }
 
   if (key.source === "own") return;

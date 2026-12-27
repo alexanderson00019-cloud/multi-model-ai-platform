@@ -83,7 +83,8 @@ export async function startReply(user: User, input: SendInput | RegenerateInput)
       throw new AppError("too_many_files", 400, `Attach at most ${settings.maxFilesPerMessage} files per message.`);
     }
     attachments = await ownedAttachments(user.id, input.attachmentIds);
-    if (!input.content.trim() && !attachments.length) throw new AppError("invalid_input", 400, "Write a message first.");
+    if (!input.content.trim() && !attachments.length)
+      throw new AppError("invalid_input", 400, "Write a message first.");
   }
 
   if (!model.supportsVision && attachments.some((file) => file.kind === "image")) {
@@ -174,7 +175,12 @@ export async function startReply(user: User, input: SendInput | RegenerateInput)
     }
   };
 
-  async function writeReply(conversation: Conversation, replyId: string, questionId: string, send: (event: ChatEvent) => void) {
+  async function writeReply(
+    conversation: Conversation,
+    replyId: string,
+    questionId: string,
+    send: (event: ChatEvent) => void,
+  ) {
     const [messages, preferences] = await Promise.all([
       db.message.findMany({ where: { conversationId: conversation.id }, include: withAttachments }),
       db.userSettings.findUnique({ where: { userId: user.id } }),
@@ -186,7 +192,12 @@ export async function startReply(user: User, input: SendInput | RegenerateInput)
       db.message.updateMany({ where: { id: replyId }, data: { updatedAt: new Date() } }).catch(() => undefined);
     }, 5_000);
     const context = await prepareContext({
-      user, conversation, path, model, key, settings,
+      user,
+      conversation,
+      path,
+      model,
+      key,
+      settings,
       customInstructions: preferences?.customInstructions ?? "",
       summarizeOverflow: preferences?.summarizeOverflow ?? true,
     }).finally(() => clearInterval(heartbeat));
@@ -246,7 +257,9 @@ export async function startReply(user: User, input: SendInput | RegenerateInput)
         costUsd: result.costUsd,
         latencyMs: result.latencyMs,
       },
-      context: fresh ? measureContext(pathTo(fresh.messages, replyId), fresh, contextBudget(model, settings)) : undefined,
+      context: fresh
+        ? measureContext(pathTo(fresh.messages, replyId), fresh, contextBudget(model, settings))
+        : undefined,
     });
 
     const firstExchange = path.length === 1 && messages.length === 2;
@@ -260,7 +273,10 @@ export async function startReply(user: User, input: SendInput | RegenerateInput)
         prompt: `User: ${path[0].content.slice(0, 2_000)}\n\nAssistant: ${result.content.slice(0, 1_000)}`,
         maxOutputTokens: 2_000,
       });
-      const clean = title?.replace(/^["'“”#*\s]+|["'“”.*\s]+$/g, "").split("\n")[0].slice(0, 80);
+      const clean = title
+        ?.replace(/^["'“”#*\s]+|["'“”.*\s]+$/g, "")
+        .split("\n")[0]
+        .slice(0, 80);
       if (clean) {
         const changed = await db.conversation.updateMany({
           where: { id: conversation.id, titleLocked: false },

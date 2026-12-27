@@ -19,7 +19,11 @@ export function platformKey(provider: ProviderId): string | undefined {
 const context = (userId: string, provider: ProviderId) => `api-key:${userId}:${provider}`;
 
 /** The user's own key wins over the platform's. */
-export async function resolveKey(userId: string, provider: ProviderId, settings: PlatformSettings): Promise<ResolvedKey> {
+export async function resolveKey(
+  userId: string,
+  provider: ProviderId,
+  settings: PlatformSettings,
+): Promise<ResolvedKey> {
   if (settings.allowOwnKeys) {
     const saved = await db.apiCredential.findUnique({ where: { userId_provider: { userId, provider } } });
     if (saved) {

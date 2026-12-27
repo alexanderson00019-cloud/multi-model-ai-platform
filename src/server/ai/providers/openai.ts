@@ -78,7 +78,8 @@ async function* stream(request: GenerateRequest): AsyncGenerator<StreamEvent> {
   }
 }
 
-const NOT_CHAT = /audio|realtime|image|transcribe|tts|whisper|embedding|moderation|dall-e|sora|search|instruct|live|codex|babbage|davinci/;
+const NOT_CHAT =
+  /audio|realtime|image|transcribe|tts|whisper|embedding|moderation|dall-e|sora|search|instruct|live|codex|babbage|davinci/;
 
 export const openaiAdapter: ProviderAdapter = {
   id: "openai",

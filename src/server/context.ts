@@ -18,7 +18,10 @@ export type PathMessage = Message & { attachments: Attachment[] };
 const DOCUMENT_SHARE = 0.6;
 const MAX_IMAGES = 8;
 
-export function contextBudget(model: { contextWindow: number; maxOutputTokens: number } | null, settings: PlatformSettings) {
+export function contextBudget(
+  model: { contextWindow: number; maxOutputTokens: number } | null,
+  settings: PlatformSettings,
+) {
   if (!model) return settings.contextTokenBudget;
   return Math.max(2_000, Math.min(settings.contextTokenBudget, model.contextWindow - model.maxOutputTokens));
 }
@@ -68,7 +71,10 @@ export async function loadDocuments(attachments: Attachment[]): Promise<SourceDo
 export async function loadImages(attachments: Attachment[]): Promise<Map<string, TurnImage>> {
   const ids = attachments.filter((a) => a.kind === "image").map((a) => a.id);
   if (!ids.length) return new Map();
-  const blobs = await db.attachmentBlob.findMany({ where: { attachmentId: { in: ids } }, include: { attachment: true } });
+  const blobs = await db.attachmentBlob.findMany({
+    where: { attachmentId: { in: ids } },
+    include: { attachment: true },
+  });
   return new Map(
     blobs.map((blob) => [
       blob.attachmentId,
@@ -77,7 +83,11 @@ export async function loadImages(attachments: Attachment[]): Promise<Map<string,
   );
 }
 
-export function documentNotice(context: { complete: boolean; usedSections: number; totalSections: number }): string | null {
+export function documentNotice(context: {
+  complete: boolean;
+  usedSections: number;
+  totalSections: number;
+}): string | null {
   if (context.complete) return null;
   return `The attached documents are too long to read whole. This answer used ${context.usedSections} of ${context.totalSections} sections.`;
 }
@@ -95,7 +105,9 @@ interface PrepareInput {
 }
 
 /** Turns a stored conversation into exactly what the model will receive. */
-export async function prepareContext(input: PrepareInput): Promise<{ system: string; turns: ChatTurn[]; notice: string | null }> {
+export async function prepareContext(
+  input: PrepareInput,
+): Promise<{ system: string; turns: ChatTurn[]; notice: string | null }> {
   const { conversation, model, settings } = input;
   const notices: string[] = [];
   const budget = contextBudget(model, settings);
@@ -122,7 +134,10 @@ export async function prepareContext(input: PrepareInput): Promise<{ system: str
     if (notice) notices.push(notice);
   }
 
-  const recentImages = live.flatMap((message) => message.attachments).filter((a) => a.kind === "image").slice(-MAX_IMAGES);
+  const recentImages = live
+    .flatMap((message) => message.attachments)
+    .filter((a) => a.kind === "image")
+    .slice(-MAX_IMAGES);
   const images = model.supportsVision ? await loadImages(recentImages) : new Map<string, TurnImage>();
 
   const messages: ContextMessage[] = live.map((message) => {
@@ -169,7 +184,11 @@ export async function prepareContext(input: PrepareInput): Promise<{ system: str
   return { system: makeSystem(summary), turns, notice: notices.join(" ") || null };
 }
 
-async function condense(input: PrepareInput, previous: string | null, dropped: ContextMessage[]): Promise<string | null> {
+async function condense(
+  input: PrepareInput,
+  previous: string | null,
+  dropped: ContextMessage[],
+): Promise<string | null> {
   const transcript = dropped.map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n\n");
   const text = await complete({
     userId: input.user.id,

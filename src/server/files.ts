@@ -19,7 +19,8 @@ const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) =>
 
 /** Identifies a file by its content. Anything unrecognised is refused. */
 export function inspectFile(bytes: Uint8Array, filename: string): InspectedFile {
-  if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { kind: "image", mimeType: "image/png" };
+  if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    return { kind: "image", mimeType: "image/png" };
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return { kind: "image", mimeType: "image/jpeg" };
   if (startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8)) {
     return { kind: "image", mimeType: "image/webp" };
@@ -78,7 +79,8 @@ export async function extractDocument(bytes: Uint8Array, mimeType: string): Prom
         : "This file is empty.",
     );
   }
-  if (textLength > MAX_TEXT_CHARS) throw new AppError("too_large", 413, "This document has too much text. Split it into parts.");
+  if (textLength > MAX_TEXT_CHARS)
+    throw new AppError("too_large", 413, "This document has too much text. Split it into parts.");
   return { pageCount: mimeType === "application/pdf" ? pages.length : null, textLength, chunks: chunkPages(pages) };
 }
 
@@ -88,7 +90,11 @@ async function readPdf(bytes: Uint8Array): Promise<Page[]> {
     const pdf = await getDocumentProxy(new Uint8Array(bytes));
     try {
       if (pdf.numPages > MAX_PDF_PAGES) {
-        throw new AppError("too_large", 413, `This PDF has ${pdf.numPages} pages. The most allowed is ${MAX_PDF_PAGES}.`);
+        throw new AppError(
+          "too_large",
+          413,
+          `This PDF has ${pdf.numPages} pages. The most allowed is ${MAX_PDF_PAGES}.`,
+        );
       }
       const { text } = await extractText(pdf, { mergePages: false });
       return text.map((page, index) => ({ number: index + 1, text: page.replaceAll("\u0000", "") }));
@@ -99,7 +105,10 @@ async function readPdf(bytes: Uint8Array): Promise<Page[]> {
 
   let timer: NodeJS.Timeout | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new AppError("pdf_timeout", 422, "This PDF took too long to read.")), PDF_TIMEOUT_MS);
+    timer = setTimeout(
+      () => reject(new AppError("pdf_timeout", 422, "This PDF took too long to read.")),
+      PDF_TIMEOUT_MS,
+    );
   });
   try {
     return await Promise.race([read(), timeout]);
@@ -109,7 +118,9 @@ async function readPdf(bytes: Uint8Array): Promise<Page[]> {
     throw new AppError(
       "bad_pdf",
       422,
-      locked ? "This PDF is password-protected. Remove the password and try again." : "This PDF is damaged or could not be read.",
+      locked
+        ? "This PDF is password-protected. Remove the password and try again."
+        : "This PDF is damaged or could not be read.",
     );
   } finally {
     clearTimeout(timer);

@@ -90,7 +90,10 @@ function readFacts(error: unknown): ErrorFacts {
   return {
     status: typeof e.status === "number" ? e.status : undefined,
     message: [e.message, cause?.message].filter(Boolean).join(" · ") || "Unknown error",
-    tags: [e.code, e.type, cause?.code].filter((v) => typeof v === "string").join(" ").toLowerCase(),
+    tags: [e.code, e.type, cause?.code]
+      .filter((v) => typeof v === "string")
+      .join(" ")
+      .toLowerCase(),
     name: String(e.name ?? ""),
   };
 }
@@ -123,7 +126,8 @@ export function classifyError(error: unknown): { code: ProviderErrorCode; status
   if (status === 503 || status === 529 || /overloaded|server_overloaded/.test(text)) return as("provider_overloaded");
   if (status && status >= 500) return as("provider_overloaded");
   if (status && status >= 400) return as("provider_rejected");
-  if (/fetch failed|connection error|econn|enotfound|eai_again|socket|network/.test(text)) return as("provider_network");
+  if (/fetch failed|connection error|econn|enotfound|eai_again|socket|network/.test(text))
+    return as("provider_network");
   return as("provider_unknown");
 }
 

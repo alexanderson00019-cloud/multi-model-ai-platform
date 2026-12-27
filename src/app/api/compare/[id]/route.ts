@@ -13,7 +13,11 @@ export const DELETE = route<Params>({}, async ({ user, params }) => {
   await db.$transaction([
     // Files also used in a chat belong to that chat and stay.
     db.attachment.deleteMany({
-      where: { userId: user.id, conversationId: null, comparisons: { some: { id: comparison.id }, every: { id: comparison.id } } },
+      where: {
+        userId: user.id,
+        conversationId: null,
+        comparisons: { some: { id: comparison.id }, every: { id: comparison.id } },
+      },
     }),
     db.comparison.delete({ where: { id: comparison.id } }),
   ]);

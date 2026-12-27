@@ -74,7 +74,13 @@ export interface GenerationStats {
 
 /** Server-sent events from /api/chat and /api/compare/[id]/run. */
 export type ChatEvent =
-  | { type: "start"; conversationId: string; title: string; userMessage: MessageInfo | null; assistantMessage: MessageInfo }
+  | {
+      type: "start";
+      conversationId: string;
+      title: string;
+      userMessage: MessageInfo | null;
+      assistantMessage: MessageInfo;
+    }
   | { type: "text"; text: string }
   | { type: "reasoning"; text: string }
   | { type: "notice"; text: string }

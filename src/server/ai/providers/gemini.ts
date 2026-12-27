@@ -78,7 +78,8 @@ async function* stream(request: GenerateRequest): AsyncGenerator<StreamEvent> {
   if (usage) yield { type: "usage", usage };
 }
 
-const NOT_CHAT = /embedding|image|tts|audio|live|transcribe|robotics|aqa|veo|imagen|lyria|genie|omni|computer|research|banana|decision/;
+const NOT_CHAT =
+  /embedding|image|tts|audio|live|transcribe|robotics|aqa|veo|imagen|lyria|genie|omni|computer|research|banana|decision/;
 
 export const geminiAdapter: ProviderAdapter = {
   id: "gemini",

@@ -21,5 +21,8 @@ export const POST = route({ body }, async ({ user, body }) => {
   if ((await db.savedPrompt.count({ where: { userId: user.id } })) >= MAX_PROMPTS) {
     throw new AppError("too_many", 409, `You can save up to ${MAX_PROMPTS} prompts.`);
   }
-  return db.savedPrompt.create({ data: { ...body, userId: user.id }, select: { id: true, title: true, content: true } });
+  return db.savedPrompt.create({
+    data: { ...body, userId: user.id },
+    select: { id: true, title: true, content: true },
+  });
 });

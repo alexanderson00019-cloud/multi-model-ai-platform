@@ -28,7 +28,10 @@ async function reachableProviders(userId: string): Promise<Map<ProviderId, "plat
 export async function listModelsFor(userId: string): Promise<ModelInfo[]> {
   const [reachable, models] = await Promise.all([
     reachableProviders(userId),
-    db.aiModel.findMany({ where: { enabled: true, provider: { enabled: true } }, orderBy: [{ sortOrder: "asc" }, { displayName: "asc" }] }),
+    db.aiModel.findMany({
+      where: { enabled: true, provider: { enabled: true } },
+      orderBy: [{ sortOrder: "asc" }, { displayName: "asc" }],
+    }),
   ]);
   return models
     .filter((model) => reachable.has(model.providerId))

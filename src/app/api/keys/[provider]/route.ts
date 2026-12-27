@@ -17,7 +17,12 @@ const provider = (value: string) => {
 };
 
 const body = z.object({
-  apiKey: z.string().trim().min(16, "That key looks too short").max(300).regex(/^[\x21-\x7e]+$/, "Keys contain no spaces"),
+  apiKey: z
+    .string()
+    .trim()
+    .min(16, "That key looks too short")
+    .max(300)
+    .regex(/^[\x21-\x7e]+$/, "Keys contain no spaces"),
 });
 
 /** Checks the key with the provider, then stores it encrypted. It is never sent back. */

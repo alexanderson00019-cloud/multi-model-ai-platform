@@ -23,8 +23,17 @@ export const GET = route<Params>({ access: "admin", perMinute: 20 }, async ({ pa
   } catch (error) {
     const failure = toProviderError(id, error, false);
     await recordError({
-      source: "provider", provider: id, code: failure.code, status: failure.upstreamStatus, message: failure.detail, userId: user.id,
+      source: "provider",
+      provider: id,
+      code: failure.code,
+      status: failure.upstreamStatus,
+      message: failure.detail,
+      userId: user.id,
     });
-    throw new AppError(failure.code, 502, `Connection failed (${failure.code.replace("provider_", "").replace("_", " ")}). See Errors for details.`);
+    throw new AppError(
+      failure.code,
+      502,
+      `Connection failed (${failure.code.replace("provider_", "").replace("_", " ")}). See Errors for details.`,
+    );
   }
 });

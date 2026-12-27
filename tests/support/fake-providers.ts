@@ -67,7 +67,11 @@ export async function startFakeProviders(port = 0) {
       if (request.method === "DELETE") requests.length = 0;
       return json(response, 200, requests);
     }
-    const provider = url.pathname.startsWith("/openai") ? "openai" : url.pathname.startsWith("/deepseek") ? "deepseek" : "gemini";
+    const provider = url.pathname.startsWith("/openai")
+      ? "openai"
+      : url.pathname.startsWith("/deepseek")
+        ? "deepseek"
+        : "gemini";
     const key =
       provider === "gemini"
         ? String(request.headers["x-goog-api-key"] ?? url.searchParams.get("key") ?? "")
@@ -79,32 +83,52 @@ export async function startFakeProviders(port = 0) {
     if (!authorized) {
       return provider === "gemini"
         ? json(response, 400, {
-            error: { code: 400, message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT" },
+            error: {
+              code: 400,
+              message: "API key not valid. Please pass a valid API key.",
+              status: "INVALID_ARGUMENT",
+            },
           })
         : json(response, 401, {
-            error: { message: `Incorrect API key provided: ${key.slice(0, 6)}***.`, type: "invalid_request_error", code: "invalid_api_key" },
+            error: {
+              message: `Incorrect API key provided: ${key.slice(0, 6)}***.`,
+              type: "invalid_request_error",
+              code: "invalid_api_key",
+            },
           });
     }
     if (request.method === "GET") return listModels(provider, response);
 
     const prompt = lastPrompt(body);
-    if (prompt.includes("#429")) return json(response, 429, { error: { message: "Rate limit reached", code: "rate_limit_exceeded" } });
+    if (prompt.includes("#429"))
+      return json(response, 429, { error: { message: "Rate limit reached", code: "rate_limit_exceeded" } });
     if (prompt.includes("#500")) return json(response, 500, { error: { message: "Internal error", code: 500 } });
     if (prompt.includes("#quota")) {
       return json(response, provider === "deepseek" ? 402 : 429, {
-        error: { message: provider === "deepseek" ? "Insufficient Balance" : "You exceeded your current quota", code: "insufficient_quota" },
+        error: {
+          message: provider === "deepseek" ? "Insufficient Balance" : "You exceeded your current quota",
+          code: "insufficient_quota",
+        },
       });
     }
 
     response.writeHead(200, { "Content-Type": "text/event-stream" });
     if (prompt.includes("#hang")) return; // Never sends anything.
 
-    const text = prompt.includes("#slow") ? Array.from({ length: 200 }, (_, i) => `word${i} `).join("") : replyFor(body);
+    const text = prompt.includes("#slow")
+      ? Array.from({ length: 200 }, (_, i) => `word${i} `).join("")
+      : replyFor(body);
     const pieces = text.match(/[\s\S]{1,12}/g) ?? [];
     const wait = prompt.includes("#slow") ? 60 : 3;
     const cutAt = prompt.includes("#cut") ? 2 : Infinity;
     const flavour = { openai: streamOpenAI, deepseek: streamDeepSeek, gemini: streamGemini }[provider];
-    await flavour(response, { pieces, wait, cutAt, long: prompt.includes("#long"), filtered: prompt.includes("#filtered") });
+    await flavour(response, {
+      pieces,
+      wait,
+      cutAt,
+      long: prompt.includes("#long"),
+      filtered: prompt.includes("#filtered"),
+    });
   });
 
   await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
@@ -149,7 +173,10 @@ function listModels(provider: RecordedRequest["provider"], response: ServerRespo
       ],
     });
   }
-  const ids = provider === "openai" ? ["gpt-6.2-sol", "gpt-9-test", "gpt-image-2", "whisper-1"] : ["deepseek-flash", "deepseek-v4-pro"];
+  const ids =
+    provider === "openai"
+      ? ["gpt-6.2-sol", "gpt-9-test", "gpt-image-2", "whisper-1"]
+      : ["deepseek-flash", "deepseek-v4-pro"];
   json(response, 200, { object: "list", data: ids.map((id) => ({ id, object: "model" })) });
 }
 
@@ -219,7 +246,11 @@ async function streamGemini(response: ServerResponse, script: Script) {
         promptFeedback,
         // Running totals on every chunk, as the real API sends them.
         usageMetadata: {
-          promptTokenCount: 1000, cachedContentTokenCount: 200, candidatesTokenCount: 400, thoughtsTokenCount: 100, totalTokenCount: 1500,
+          promptTokenCount: 1000,
+          cachedContentTokenCount: 200,
+          candidatesTokenCount: 400,
+          thoughtsTokenCount: 100,
+          totalTokenCount: 1500,
         },
       })}\r\n\r\n`,
     );
@@ -238,6 +269,7 @@ async function streamGemini(response: ServerResponse, script: Script) {
 }
 
 if (process.argv[1]?.endsWith("fake-providers.ts")) {
-  const fake = await startFakeProviders(Number(process.env.FAKE_PROVIDERS_PORT ?? 4010));
-  console.log(`Fake providers on ${fake.origin}`);
+  void startFakeProviders(Number(process.env.FAKE_PROVIDERS_PORT ?? 4010)).then((fake) =>
+    console.log(`Fake providers on ${fake.origin}`),
+  );
 }
