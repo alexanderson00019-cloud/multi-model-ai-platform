@@ -97,12 +97,12 @@ Later pushes to `main` go live once the GitHub checks have passed.
 
 ## Deploy to Vercel
 
-1. **Database.** Create a PostgreSQL database, for example with Neon. Keep two
-   addresses: the pooled one for `DATABASE_URL` and the direct one for
-   `DIRECT_DATABASE_URL`.
-2. **Project.** In Vercel choose _Add New → Project_ and import this repository.
+1. **Project.** In Vercel choose _Add New → Project_ and import this repository.
    The build command comes from `vercel.json`; leave the other settings as they are.
-3. **Variables.** Add the variables above for the **Production** environment. You
+2. **Database.** Under _Storage_ create a Neon database and connect it to the project
+   for Production. That sets both database addresses for you. With another PostgreSQL
+   provider, set `DATABASE_URL` (pooled) and `DIRECT_DATABASE_URL` (direct) yourself.
+3. **Variables.** Add the other variables above for the **Production** environment. You
    can leave `APP_URL` out: the project's production domain is used.
 4. **Deploy.** The build applies the database migrations and creates the models and
    the administrator.

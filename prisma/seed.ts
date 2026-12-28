@@ -5,8 +5,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "better-auth/crypto";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { CATALOG, DEFAULT_MAX_OUTPUT } from "./catalog";
+import { directDatabaseUrl } from "./connection";
 
-const connectionString = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
+const connectionString = directDatabaseUrl();
 if (!connectionString) throw new Error("DATABASE_URL is not set");
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 

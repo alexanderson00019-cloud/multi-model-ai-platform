@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
+import { directDatabaseUrl } from "./prisma/connection";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -7,6 +8,6 @@ export default defineConfig({
   datasource: {
     // Migrations need a direct connection. Set DIRECT_DATABASE_URL when
     // DATABASE_URL points at a connection pooler (Neon, Supabase, PgBouncer).
-    url: process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL || "",
+    url: directDatabaseUrl(),
   },
 });
