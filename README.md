@@ -86,6 +86,8 @@ generates the secret keys for you.
 
 Everything is described in `render.yaml`, on free plans. They have limits:
 
+- **Render asks for a bank card** before it creates a Blueprint, even when every plan in
+  it is free. Without a card, deploy to Vercel instead.
 - **The free database expires after 30 days**, and its data is deleted 14 days later
   unless you upgrade it. Upgrade it before you rely on the site.
 - The free site goes to sleep after 15 minutes without visitors. The next visit then
