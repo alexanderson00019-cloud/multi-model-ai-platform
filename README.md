@@ -45,19 +45,19 @@ docker run -d --name parley-db -p 5432:5432 \
 
 All of these are read on the server only. None is ever sent to the browser.
 
-| Variable                                                  | Needed         | What it is                                                       |
-| --------------------------------------------------------- | -------------- | ---------------------------------------------------------------- |
-| `DATABASE_URL`                                            | yes            | PostgreSQL address. On serverless hosts, use the pooled one.     |
-| `DIRECT_DATABASE_URL`                                     | with a pooler  | Direct PostgreSQL address, used for migrations.                  |
-| `BETTER_AUTH_SECRET`                                      | yes            | Signs session cookies. `openssl rand -base64 32`                 |
-| `ENCRYPTION_KEY`                                          | yes            | Encrypts the API keys people save. `openssl rand -base64 32`     |
-| `APP_URL`                                                 | outside Vercel | Public address, without a slash at the end.                      |
-| `OPENAI_API_KEY`                                          | one of three   | From platform.openai.com                                         |
-| `GEMINI_API_KEY`                                          | one of three   | From aistudio.google.com                                         |
-| `DEEPSEEK_API_KEY`                                        | one of three   | From platform.deepseek.com                                       |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`                           | first run      | Creates the first administrator. Remove the password afterwards. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                | no             | Turns on "Continue with Google".                                 |
-| `OPENAI_BASE_URL`, `GEMINI_BASE_URL`, `DEEPSEEK_BASE_URL` | no             | A different endpoint, such as a company gateway.                 |
+| Variable                                                  | Needed        | What it is                                                       |
+| --------------------------------------------------------- | ------------- | ---------------------------------------------------------------- |
+| `DATABASE_URL`                                            | yes           | PostgreSQL address. On serverless hosts, use the pooled one.     |
+| `DIRECT_DATABASE_URL`                                     | with a pooler | Direct PostgreSQL address, used for migrations.                  |
+| `BETTER_AUTH_SECRET`                                      | yes           | Signs session cookies. `openssl rand -base64 32`                 |
+| `ENCRYPTION_KEY`                                          | yes           | Encrypts the API keys people save. `openssl rand -base64 32`     |
+| `APP_URL`                                                 | other hosts   | Public address, without a slash at the end.                      |
+| `OPENAI_API_KEY`                                          | one of three  | From platform.openai.com                                         |
+| `GEMINI_API_KEY`                                          | one of three  | From aistudio.google.com                                         |
+| `DEEPSEEK_API_KEY`                                        | one of three  | From platform.deepseek.com                                       |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`                           | first run     | Creates the first administrator. Remove the password afterwards. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                | no            | Turns on "Continue with Google".                                 |
+| `OPENAI_BASE_URL`, `GEMINI_BASE_URL`, `DEEPSEEK_BASE_URL` | no            | A different endpoint, such as a company gateway.                 |
 
 Keep a backup of `ENCRYPTION_KEY`: if it changes, the keys people saved can no
 longer be read and they have to enter them again.
@@ -67,6 +67,31 @@ Settings → API keys.
 
 **Google sign-in**: in the Google Cloud console create an OAuth client of type
 "Web application" with the redirect URI `https://YOUR-SITE/api/auth/callback/google`.
+
+## Deploy to Render in one step
+
+This works from a phone too. It creates the site and its database together, and
+generates the secret keys for you.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/alexanderson00019-cloud/multi-model-ai-platform)
+
+1. Open the link above and sign in with GitHub.
+2. Enter `ADMIN_EMAIL` and `ADMIN_PASSWORD`. These become your administrator account,
+   so choose a new password with at least 10 characters.
+3. Confirm, and wait until the service `parley` is marked as live. Its address ends in
+   `.onrender.com`.
+4. Open that address, sign in, and add an AI key under _Settings → API keys_. That key
+   is yours alone. To offer a provider to everyone, add its key, such as
+   `GEMINI_API_KEY`, under _Environment_ in Render instead.
+
+Everything is described in `render.yaml`, on free plans. They have limits:
+
+- **The free database expires after 30 days**, and its data is deleted 14 days later
+  unless you upgrade it. Upgrade it before you rely on the site.
+- The free site goes to sleep after 15 minutes without visitors. The next visit then
+  takes up to a minute.
+
+Later pushes to `main` go live once the GitHub checks have passed.
 
 ## Deploy to Vercel
 

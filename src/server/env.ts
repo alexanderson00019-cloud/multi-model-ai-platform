@@ -51,7 +51,23 @@ export function appUrl(): string {
   if (configured) return configured.replace(/\/+$/, "");
   const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (production) return `https://${production}`;
+  // Set by Render, including the https:// in front.
+  if (process.env.RENDER_EXTERNAL_URL) return process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, "");
   return "http://localhost:3000";
+}
+
+/** True on a public host, where test-only switches must have no effect. */
+export function isHosted(): boolean {
+  return Boolean(process.env.VERCEL || process.env.RENDER);
+}
+
+/**
+ * Headers that hold the visitor's address, for the limits on sign-in attempts.
+ * Render adds to whatever X-Forwarded-For the visitor sent, so that one can be
+ * forged there. Its edge always overwrites CF-Connecting-IP.
+ */
+export function clientAddressHeaders(): string[] {
+  return process.env.RENDER ? ["cf-connecting-ip"] : ["x-forwarded-for"];
 }
 
 export function googleSignInConfigured(): boolean {

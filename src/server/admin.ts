@@ -288,7 +288,7 @@ export async function systemHealth() {
       environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
       url: appUrl(),
       googleSignIn: googleSignInConfigured(),
-      release: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
+      release: (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.RENDER_GIT_COMMIT)?.slice(0, 7) ?? null,
       node: process.version,
       uptimeMinutes: Math.round(process.uptime() / 60),
       initialPasswordSet: Boolean(process.env.ADMIN_PASSWORD),

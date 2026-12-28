@@ -3,7 +3,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { db } from "./db";
-import { appUrl, env, googleSignInConfigured } from "./env";
+import { appUrl, clientAddressHeaders, env, googleSignInConfigured, isHosted } from "./env";
 import { consume } from "./rate-limit";
 import { getPlatformSettings } from "./settings";
 
@@ -68,9 +68,7 @@ function createAuth() {
     },
 
     rateLimit: {
-      enabled:
-        process.env.NODE_ENV === "production" &&
-        (process.env.VERCEL === "1" || process.env.E2E_RELAX_AUTH_LIMITS !== "1"),
+      enabled: process.env.NODE_ENV === "production" && (isHosted() || process.env.E2E_RELAX_AUTH_LIMITS !== "1"),
       storage: "database",
       window: 60,
       max: 60,
@@ -82,7 +80,10 @@ function createAuth() {
       },
     },
 
-    advanced: { useSecureCookies: baseURL.startsWith("https://") },
+    advanced: {
+      useSecureCookies: baseURL.startsWith("https://"),
+      ipAddress: { ipAddressHeaders: clientAddressHeaders() },
+    },
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {

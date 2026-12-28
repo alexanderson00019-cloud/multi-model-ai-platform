@@ -1,0 +1,34 @@
+# Render Blueprint: creates the site and its database together.
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: parley
+    runtime: node
+    plan: free
+    # Pushes to main go live once the GitHub checks have passed.
+    autoDeployTrigger: checksPass
+    # Free services have no separate step for migrations. They are safe to repeat.
+    buildCommand: npm ci --include=dev && npm run build && npm run db:deploy && npm run db:seed
+    startCommand: node_modules/.bin/next start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: parley-db
+          property: connectionString
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      # Asked for when the Blueprint is created.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: parley-db
+    plan: free
+    postgresMajorVersion: "16"
+    # Reachable from this Render account only, not from the internet.
+    ipAllowList: []
