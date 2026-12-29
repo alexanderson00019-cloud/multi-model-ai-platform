@@ -71,6 +71,21 @@ export function route<
   };
 }
 
+/** For routes that visitors without an account may use. The handler sets its own limits. */
+export function publicRoute<Body extends z.ZodType>(
+  options: { body: Body },
+  handler: (input: { request: Request; body: z.output<Body> }) => Promise<Response>,
+) {
+  return async (request: Request): Promise<Response> => {
+    try {
+      assertSameOrigin(request);
+      return await handler({ request, body: validate(options.body, await readJson(request)) });
+    } catch (error) {
+      return errorResponse(error);
+    }
+  };
+}
+
 /** "GET /api/conversations/*": one counter for a route, whatever the ids in it. */
 function routeName(request: Request, params: Record<string, string> | undefined): string {
   // Routes without an id in their path get no params at all.

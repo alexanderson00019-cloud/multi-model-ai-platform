@@ -19,6 +19,8 @@ interface PlatformValues {
   maxUploadMb: number;
   maxFilesPerMessage: number;
   contextTokenBudget: number;
+  publicDemos: boolean;
+  demoDailyLimit: number;
 }
 
 type NumberKey = { [K in keyof PlatformValues]: PlatformValues[K] extends number ? K : never }[keyof PlatformValues];
@@ -50,6 +52,16 @@ const FILES: typeof LIMITS = [
     hint: "The most a chat sends with each message. Lower costs less.",
     min: 4_000,
     max: 250_000,
+  },
+];
+
+const DEMOS: typeof LIMITS = [
+  {
+    key: "demoDailyLimit",
+    label: "Demo replies per day",
+    hint: "For all visitors together.",
+    min: 1,
+    max: 10_000,
   },
 ];
 
@@ -131,6 +143,17 @@ export function PlatformForm({ initial }: { initial: PlatformValues }) {
         hint="For each person. You can set different daily and monthly limits for one person under Users."
       >
         {numbers(LIMITS)}
+      </PageSection>
+      <PageSection title="Public website" hint="The example chatbots that visitors see before they sign in.">
+        <div className="space-y-5">
+          <SwitchRow
+            label="Live example chatbots"
+            hint="Anyone can chat with them, and the site's API keys pay for it. When off, visitors see sample conversations."
+            checked={values.publicDemos}
+            onCheckedChange={(checked) => set("publicDemos", checked)}
+          />
+          {values.publicDemos && numbers(DEMOS)}
+        </div>
       </PageSection>
       <PageSection title="Files and context">{numbers(FILES)}</PageSection>
       <Button type="submit" variant="primary" loading={busy} disabled={!Object.keys(changes).length}>

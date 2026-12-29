@@ -59,7 +59,7 @@ test("admin routes and pages refuse normal users", async ({ user }) => {
 });
 
 test("pages send visitors to the sign-in page", async ({ anonymous }) => {
-  for (const path of ["/", "/chat", "/compare", "/settings", "/admin"]) {
+  for (const path of ["/chat", "/chat?example=bike-shop", "/compare", "/settings", "/admin"]) {
     const response = await anonymous.get(path);
     expect(response.url(), path).toContain("/login");
   }

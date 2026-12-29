@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+/** Where the browser holds a call with a voice agent. Only the voice page may connect there. */
+const VOICE_HOSTS = "https://api.elevenlabs.io wss://api.elevenlabs.io";
+
 /** Gives every page a strict Content Security Policy with a fresh nonce. */
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -12,7 +15,7 @@ export function proxy(request: NextRequest) {
     // No remote images, so a reply cannot leak data through an image address.
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self'${development ? " ws:" : ""}`,
+    `connect-src 'self'${request.nextUrl.pathname === "/voice" ? ` ${VOICE_HOSTS}` : ""}${development ? " ws:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

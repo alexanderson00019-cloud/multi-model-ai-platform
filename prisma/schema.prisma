@@ -379,6 +379,8 @@ enum UsageFeature {
   title
   summary
   key_test
+  /// The public example chatbots. These records have no user.
+  demo
 }
 
 enum KeySource {
@@ -443,6 +445,10 @@ model PlatformSettings {
   maxFilesPerMessage Int      @default(5)
   /// Largest prompt sent to any model, whatever its context window.
   contextTokenBudget Int      @default(120000)
+  /// Lets visitors without an account try the example chatbots, at the platform's cost.
+  publicDemos        Boolean  @default(false)
+  /// Demo replies per day for all visitors together.
+  demoDailyLimit     Int      @default(100)
   updatedAt          DateTime @updatedAt
 }
 

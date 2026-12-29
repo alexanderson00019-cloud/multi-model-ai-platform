@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/fields";
 import { authClient } from "@/lib/auth-client";
+import { findExample } from "@/lib/examples";
 
 interface AuthFormProps {
   mode: "login" | "register";
@@ -42,6 +43,9 @@ export function AuthForm({ mode, google, registrationOpen }: AuthFormProps) {
   );
   const [busy, setBusy] = useState<"form" | "google" | null>(null);
   const registering = mode === "register";
+  // Set by "Use it in Parley" on the public site. Only a known example is passed on.
+  const example = findExample(params.get("example"));
+  const query = example ? `?example=${example.slug}` : "";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,7 +64,7 @@ export function AuthForm({ mode, google, registrationOpen }: AuthFormProps) {
     }
     // A full load, so nothing from a previous account stays in memory.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/chat");
+    window.location.assign(`/chat${query}`);
   }
 
   async function withGoogle() {
@@ -68,7 +72,7 @@ export function AuthForm({ mode, google, registrationOpen }: AuthFormProps) {
     setError(null);
     const result = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/chat",
+      callbackURL: `/chat${query}`,
       errorCallbackURL: "/login",
     });
     if (result.error) {
@@ -92,6 +96,7 @@ export function AuthForm({ mode, google, registrationOpen }: AuthFormProps) {
   return (
     <>
       <h2 className="text-2xl font-bold">{registering ? "Create your account" : "Sign in"}</h2>
+      {example && <p className="mt-2 text-muted">Then you can start with the {example.name} example.</p>}
       <form onSubmit={submit} className="mt-6 space-y-4">
         {error && (
           <p role="alert" className="rounded-lg bg-danger-tint px-3 py-2.5 text-sm text-danger">
@@ -132,7 +137,7 @@ export function AuthForm({ mode, google, registrationOpen }: AuthFormProps) {
         <p className="mt-6 text-sm text-muted">
           {registering ? "Already have an account? " : "New here? "}
           <Link
-            href={registering ? "/login" : "/register"}
+            href={`${registering ? "/login" : "/register"}${query}`}
             className="font-semibold text-accent underline-offset-2 hover:underline"
           >
             {registering ? "Sign in" : "Create an account"}

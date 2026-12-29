@@ -13,6 +13,8 @@ const patch = z
     maxUploadMb: z.number().int().min(1).max(20),
     maxFilesPerMessage: z.number().int().min(1).max(20),
     contextTokenBudget: z.number().int().min(4_000).max(250_000),
+    publicDemos: z.boolean(),
+    demoDailyLimit: z.number().int().min(1).max(10_000),
   })
   .partial();
 

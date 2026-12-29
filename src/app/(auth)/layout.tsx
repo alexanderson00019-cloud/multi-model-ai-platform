@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo, ProviderFlag } from "@/components/flags";
 import { PROVIDER_IDS, PROVIDERS } from "@/lib/providers";
@@ -8,10 +9,10 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   return (
     <main className="on-frame grid min-h-dvh text-frame-ink lg:grid-cols-[1.1fr_1fr]">
       <section className="flex flex-col justify-between gap-8 px-6 pb-2 pt-8 sm:px-10 lg:p-14">
-        <div className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3 self-start rounded-lg pr-2 text-lg font-bold">
           <Logo className="size-9 ring-1 ring-white/25" />
-          <span className="text-lg font-bold">Parley</span>
-        </div>
+          Parley
+        </Link>
         <div className="max-w-xl">
           <h1 className="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
             Three AI makers, one conversation

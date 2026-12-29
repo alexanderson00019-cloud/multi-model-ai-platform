@@ -4,6 +4,7 @@ import { Code, FileSearch, Languages, ListCollapse, MessageCircle, PenLine, Pape
 import { Button } from "@/components/ui/button";
 import { ASSISTANT_LIST, ASSISTANTS, type AssistantId } from "@/lib/assistants";
 import { cn } from "@/lib/utils";
+import type { ChatTemplate } from "./chat-view";
 
 export const ASSISTANT_ICONS: Record<AssistantId, typeof Code> = {
   general: MessageCircle,
@@ -54,6 +55,8 @@ interface StartScreenProps extends AssistantOptionsProps {
   onStarter: (text: string) => void;
   onAttach: () => void;
   composer: React.ReactNode;
+  template?: ChatTemplate;
+  onEditInstructions: () => void;
 }
 
 export function StartScreen({
@@ -65,8 +68,11 @@ export function StartScreen({
   onStarter,
   onAttach,
   composer,
+  template,
+  onEditInstructions,
 }: StartScreenProps) {
   const current = ASSISTANTS[assistant];
+  const starters = template?.starters ?? current.starters;
   return (
     <div className="flex flex-1 flex-col overflow-y-auto">
       <div className="mx-auto my-auto w-full max-w-3xl px-4 py-8 sm:px-6">
@@ -105,6 +111,14 @@ export function StartScreen({
             <AssistantOptions assistant={assistant} values={values} onChange={onChange} />
           </div>
         )}
+        {template && (
+          <p className="mb-3 rounded-lg bg-accent-tint px-3 py-2 text-sm">
+            This chat uses the instructions of the {template.name} example.{" "}
+            <button type="button" onClick={onEditInstructions} className="font-semibold text-accent hover:underline">
+              Edit them
+            </button>
+          </p>
+        )}
         {composer}
         <div className="mt-4 min-h-36">
           {current.wantsFile && (
@@ -113,7 +127,7 @@ export function StartScreen({
             </Button>
           )}
           <ul>
-            {current.starters.map((starter) => (
+            {starters.map((starter) => (
               <li key={starter}>
                 <button
                   type="button"

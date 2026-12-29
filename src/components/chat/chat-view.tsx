@@ -18,12 +18,20 @@ import { ModelPicker, pickModel } from "./model-picker";
 import { StartScreen } from "./start-screen";
 import { useChat } from "./use-chat";
 
+/** A chat that starts with instructions, such as an example from the public site. */
+export interface ChatTemplate {
+  name: string;
+  instructions: string;
+  starters: string[];
+}
+
 interface ChatViewProps {
   initial: ConversationDetail | null;
   initialAssistant?: AssistantId;
+  template?: ChatTemplate;
 }
 
-export function ChatView({ initial, initialAssistant = "general" }: ChatViewProps) {
+export function ChatView({ initial, initialAssistant = "general", template }: ChatViewProps) {
   const { user, models, settings } = useApp();
   const chat = useChat(initial);
   const { conversation, messages, path, busy, send, regenerate, stop, switchTo } = chat;
@@ -32,7 +40,7 @@ export function ChatView({ initial, initialAssistant = "general" }: ChatViewProp
   const [effort, setEffort] = useState<string | null>(initial?.effort ?? null);
   const [assistant, setAssistant] = useState<AssistantId>((initial?.assistant as AssistantId) ?? initialAssistant);
   const [options, setOptions] = useState(() => initial?.assistantOptions ?? normalizeOptions(initialAssistant, {}));
-  const [systemPrompt, setSystemPrompt] = useState(initial?.systemPrompt ?? "");
+  const [systemPrompt, setSystemPrompt] = useState(initial?.systemPrompt ?? template?.instructions ?? "");
   const [showSettings, setShowSettings] = useState(false);
   const [needsVision, setNeedsVision] = useState(false);
   const composer = useRef<ComposerHandle>(null);
@@ -208,6 +216,8 @@ export function ChatView({ initial, initialAssistant = "general" }: ChatViewProp
           onStarter={(text) => composer.current?.setText(text)}
           onAttach={() => composer.current?.openFiles()}
           composer={input}
+          template={systemPrompt ? template : undefined}
+          onEditInstructions={() => setShowSettings(true)}
         />
       )}
 

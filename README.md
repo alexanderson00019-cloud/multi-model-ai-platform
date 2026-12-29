@@ -14,6 +14,8 @@ questions about your own documents.
 - **Compare**: one prompt to several models at once, with time, tokens and cost.
 - **Your settings**: custom instructions, saved prompts, your own API keys, usage
   charts, signed-in devices, light and dark themes.
+- **Public website**: example chatbots to try, voice agents to call, and the models
+  with their prices, for visitors without an account.
 - **Administration**: users, providers, models and prices, limits, usage, errors
   and system health.
 
@@ -43,7 +45,8 @@ docker run -d --name parley-db -p 5432:5432 \
 
 ## Environment variables
 
-All of these are read on the server only. None is ever sent to the browser.
+All of these are read on the server. Only the two voice agent IDs are ever sent to the
+browser.
 
 | Variable                                                  | Needed        | What it is                                                       |
 | --------------------------------------------------------- | ------------- | ---------------------------------------------------------------- |
@@ -57,6 +60,7 @@ All of these are read on the server only. None is ever sent to the browser.
 | `DEEPSEEK_API_KEY`                                        | one of three  | From platform.deepseek.com                                       |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`                           | first run     | Creates the first administrator. Remove the password afterwards. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                | no            | Turns on "Continue with Google".                                 |
+| `ELEVENLABS_GUIDE_AGENT_ID`, `ELEVENLABS_CLINIC_AGENT_ID` | no            | Voice agents for the public website. See below.                  |
 | `OPENAI_BASE_URL`, `GEMINI_BASE_URL`, `DEEPSEEK_BASE_URL` | no            | A different endpoint, such as a company gateway.                 |
 
 Keep a backup of `ENCRYPTION_KEY`: if it changes, the keys people saved can no
@@ -67,6 +71,23 @@ Settings → API keys.
 
 **Google sign-in**: in the Google Cloud console create an OAuth client of type
 "Web application" with the redirect URI `https://YOUR-SITE/api/auth/callback/google`.
+
+## The public website
+
+The home page, `/examples`, `/voice` and `/models` are open to everyone.
+
+- **Example chatbots** live in `src/lib/examples.ts`: facts, rules and a sample
+  conversation for each. Visitors see the sample until an administrator turns on _Live
+  example chatbots_ under _Admin → Settings_. From then on **anyone can chat with them and
+  this site's API keys pay for it**. Each reply uses the provider's cheapest enabled model
+  and is short. A visitor gets 6 replies a minute and 30 a day, and all visitors together
+  share the daily limit you set. Nothing they write is stored.
+- **Voice agents** run on ElevenLabs. Their IDs are public, so before you set
+  `ELEVENLABS_GUIDE_AGENT_ID` and `ELEVENLABS_CLINIC_AGENT_ID`, give each agent a daily
+  and a parallel call limit in ElevenLabs, and once you know the site's address, allow
+  only that address. The page ends calls after 3 minutes, but only limits in ElevenLabs
+  protect your credits. Check that your ElevenLabs plan allows commercial use.
+- **Models** come from the list under _Admin → Models_.
 
 ## Deploy to Render in one step
 
@@ -206,6 +227,8 @@ tests/             unit, API, browser and site-wide tests
   and errors, but not conversations.
 - Passwords are hashed with scrypt. Suspending someone ends their sessions at once.
 - Limits per minute, per day, per month and on parallel replies protect your budget.
+- Only `/voice` may use the microphone and connect to ElevenLabs. Entering or leaving it
+  loads a new page, so those permissions never reach the app.
 - A strict Content Security Policy with nonces, origin checks on every change, uploads
   checked by content, and no images or scripts from outside in replies.
 

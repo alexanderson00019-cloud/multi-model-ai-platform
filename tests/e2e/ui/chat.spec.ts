@@ -14,6 +14,7 @@ async function ask(page: Page, text: string) {
 test("register, chat, sign out and sign in again", async ({ page }) => {
   const email = `ui-${Date.now()}@test.example`;
   await page.goto("/");
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.getByRole("link", { name: /create/i }).click();
   await page.getByLabel("Name").fill("Ada Example");

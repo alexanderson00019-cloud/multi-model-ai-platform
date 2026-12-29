@@ -19,6 +19,8 @@ export default async function AdminSettingsPage() {
         maxUploadMb: settings.maxUploadMb,
         maxFilesPerMessage: settings.maxFilesPerMessage,
         contextTokenBudget: settings.contextTokenBudget,
+        publicDemos: settings.publicDemos,
+        demoDailyLimit: settings.demoDailyLimit,
       }}
     />
   );

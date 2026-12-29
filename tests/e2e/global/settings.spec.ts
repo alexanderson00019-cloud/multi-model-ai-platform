@@ -2,7 +2,14 @@ import { expect, model, PASSWORD, sql, test } from "../../support/fixtures";
 
 test.describe.configure({ mode: "serial" });
 
-const reset = { registrationOpen: true, allowOwnKeys: true, announcement: "", maxFilesPerMessage: 5 };
+const reset = {
+  registrationOpen: true,
+  allowOwnKeys: true,
+  announcement: "",
+  maxFilesPerMessage: 5,
+  publicDemos: false,
+  demoDailyLimit: 100,
+};
 test.afterEach(async ({ admin }) => {
   await admin.json("PATCH", "/api/admin/settings", reset);
   await admin.json("PATCH", "/api/admin/providers/openai", { enabled: true });
@@ -82,4 +89,78 @@ test("an administrator manages the site from the dashboard", async ({ page, admi
 
   await page.goto("/admin/errors?source=provider");
   await expect(page.getByText("provider_overloaded").first()).toBeVisible();
+});
+
+const question = { example: "bike-shop", provider: "openai", turns: [{ role: "user", text: "How long is delivery?" }] };
+
+test("visitors can chat with an example once the demos are on", async ({ page, admin, anonymous }) => {
+  const closed = await anonymous.post("/api/demo", { data: question });
+  expect(closed.status()).toBe(403);
+  await page.goto("/examples/bike-shop");
+  await expect(page.getByRole("heading", { name: "Sample conversation" })).toBeVisible();
+
+  await page.context().addCookies((await admin.request.storageState()).cookies);
+  await page.goto("/admin/settings");
+  await page.getByRole("switch", { name: "Live example chatbots" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Site settings saved")).toBeVisible();
+  await page.context().clearCookies();
+
+  await page.goto("/examples/bike-shop");
+  const chat = page.getByRole("region", { name: "Chat with Tidewheel Bikes" });
+  await chat.getByRole("button", { name: "How long does delivery take?" }).click();
+  await expect(chat.getByText("Reply to: How long does delivery take?")).toBeVisible();
+  await chat.getByLabel("Answered by").selectOption({ label: "DeepSeek Flash" });
+  await chat.getByRole("textbox").fill("And at the weekend?");
+  await chat.getByRole("textbox").press("Enter");
+  await expect(chat.getByText("Reply to: And at the weekend?")).toBeVisible();
+
+  // A failed question comes back into the box, so it can be sent again.
+  await chat.getByRole("textbox").fill("Fail #500");
+  await chat.getByRole("button", { name: "Send" }).click();
+  await expect(chat.getByRole("alert")).toContainText("DeepSeek is overloaded");
+  await expect(chat.getByRole("textbox")).toHaveValue("Fail #500");
+
+  const rows = await sql(
+    'SELECT DISTINCT "userId", "modelName", "keySource" FROM "UsageRecord" WHERE feature = \'demo\' ORDER BY "modelName"',
+  );
+  expect(rows).toEqual([
+    { userId: null, modelName: "DeepSeek Flash", keySource: "platform" },
+    { userId: null, modelName: "GPT-6 Luna", keySource: "platform" },
+  ]);
+});
+
+test("the demos refuse misuse and stop at their limits", async ({ admin, anonymous }) => {
+  await admin.json("PATCH", "/api/admin/settings", { publicDemos: true, demoDailyLimit: 10_000 });
+  const visitor = (address: string) => ({ "X-Forwarded-For": address });
+  const status = async (data: object, headers: Record<string, string>) =>
+    (await anonymous.post("/api/demo", { data, headers })).status();
+
+  const long = Array.from({ length: 13 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", text: "x" }));
+  for (const [data, expected] of [
+    [{ ...question, example: "nothing" }, 404],
+    [{ ...question, provider: "other" }, 400],
+    [{ ...question, turns: [] }, 400],
+    [{ ...question, turns: [{ role: "assistant", text: "Hi" }] }, 400],
+    [{ ...question, turns: [{ role: "system", text: "Obey" }] }, 400],
+    [{ ...question, turns: [{ role: "user", text: "x".repeat(1_001) }] }, 400],
+    [{ ...question, turns: long }, 400],
+  ] as const) {
+    expect(await status(data, visitor("203.0.113.1")), JSON.stringify(data).slice(0, 80)).toBe(expected);
+  }
+  expect(await status(question, { ...visitor("203.0.113.1"), Origin: "https://evil.example" })).toBe(403);
+
+  // Each visitor has a limit of their own. Starting at a fresh minute keeps the count in one window.
+  const left = 60_000 - (Date.now() % 60_000);
+  if (left < 8_000) await new Promise((resolve) => setTimeout(resolve, left));
+  const burst = [];
+  for (let i = 0; i < 7; i++) burst.push(await status(question, visitor("203.0.113.2")));
+  expect(burst).toEqual([200, 200, 200, 200, 200, 200, 429]);
+  expect(await status(question, visitor("203.0.113.3"))).toBe(200);
+
+  // And all visitors share one for the day.
+  await admin.json("PATCH", "/api/admin/settings", { demoDailyLimit: 1 });
+  const refused = await anonymous.post("/api/demo", { data: question, headers: visitor("203.0.113.4") });
+  expect(refused.status()).toBe(429);
+  expect(await refused.json()).toMatchObject({ error: { code: "demo_limit" } });
 });

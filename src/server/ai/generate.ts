@@ -16,7 +16,8 @@ const MAX_GENERATION_MS = 280_000;
 const CHECKPOINT_MS = 900;
 
 interface GenerateOptions {
-  userId: string;
+  /** Null for the public demos. */
+  userId: string | null;
   feature: UsageFeature;
   model: ModelWithProvider;
   key: ResolvedKey;

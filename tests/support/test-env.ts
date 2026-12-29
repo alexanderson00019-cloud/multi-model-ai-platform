@@ -22,6 +22,9 @@ export const APP_ENV: Record<string, string> = {
   OPENAI_BASE_URL: `${FAKE_URL}/openai/v1`,
   GEMINI_BASE_URL: `${FAKE_URL}/gemini`,
   DEEPSEEK_BASE_URL: `${FAKE_URL}/deepseek`,
+  // Made up: the voice tests answer the call themselves.
+  ELEVENLABS_GUIDE_AGENT_ID: "agent_test_guide",
+  ELEVENLABS_CLINIC_AGENT_ID: "agent_test_clinic",
   GOOGLE_CLIENT_ID: "",
   GOOGLE_CLIENT_SECRET: "",
   // Every test registers its own user from the same address.
